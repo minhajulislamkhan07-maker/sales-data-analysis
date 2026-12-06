@@ -1,0 +1,46 @@
+-- Calendar table
+Calendar =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2023, 1, 1 ), DATE ( 2025, 12, 31 ) ),
+    "Year", YEAR ( [Date] ),
+    "Month No", MONTH ( [Date] ),
+    "Month", FORMAT ( [Date], "mmm" ),
+    "Quarter", "Q" & QUARTER ( [Date] )
+)
+
+-- Power Query (M): Ship Days custom column
+-- = Duration.Days([Ship Date] - [Order Date])
+
+-- Basic measures
+Total Sales = SUM ( Sales[Sales] )
+Total Profit = SUM ( Sales[Profit] )
+Total Quantity = SUM ( Sales[Quantity] )
+Total Orders = DISTINCTCOUNT ( Sales[Order ID] )
+Customers = DISTINCTCOUNT ( Sales[Customer ID] )
+Profit Margin % = DIVIDE ( [Total Profit], [Total Sales] )
+
+-- Time intelligence
+Sales LY = CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )
+YoY Growth % = DIVIDE ( [Total Sales] - [Sales LY], [Sales LY] )
+Sales YTD = TOTALYTD ( [Total Sales], 'Calendar'[Date] )
+
+-- Loss analysis
+Loss Orders = CALCULATE ( COUNTROWS ( Sales ), Sales[Profit] < 0 )
+Total Loss = CALCULATE ( SUM ( Sales[Profit] ), Sales[Profit] < 0 )
+Loss Order % = DIVIDE ( [Loss Orders], COUNTROWS ( Sales ) )
+
+-- Calculated column on Sales
+Discount Band =
+SWITCH (
+    TRUE (),
+    Sales[Discount] = 0, "1. No discount",
+    Sales[Discount] <= 0.2, "2. Up to 20%",
+    Sales[Discount] <= 0.4, "3. 20-40%",
+    "4. Above 40%"
+)
+
+-- Ranking
+Customer Rank = RANKX ( ALL ( Sales[Customer Name] ), [Total Sales], , DESC, DENSE )
+
+-- RLS role filter (West Manager) on table Sales
+-- [Region] = "West"
