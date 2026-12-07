@@ -1,6 +1,7 @@
 # Sales Data Analysis - SQL, Excel, Python, Power BI, Tableau
 
 End-to-end analysis of a US sales dataset (`Sales_Data_Tableau.csv`, 2,178 rows, 18 columns, Jan 2023 - Dec 2025), solved in five tools. Every answer produces the same numbers in every tool.
+Full project report: [Sales Data Analysis Project Report](docs/Sales%20Data%20Analysis%20Project%20Report.pdf)
 
 ## Key Results
 
